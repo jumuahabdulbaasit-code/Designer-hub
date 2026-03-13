@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesignVibe • Jimoh Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body { 
+            background: #FFFFFF; 
+            color: #0F172A; 
+            font-family: system-ui; 
+        }
+        .accent { color: #38BDF8; }
+        .navy { color: #0F172A; }
+        .btn-modern { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            background: linear-gradient(90deg, #38BDF8, #60A5FA);
+        }
+        .btn-modern:hover { 
+            transform: scale(1.05); 
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.6); 
+        }
+        .gallery-img { transition: all 0.4s ease; }
+        .gallery-img:hover { transform: scale(1.08); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.6s ease forwards; }
+        .spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .logo-container:hover { transform: scale(1.03); }
+        .card { 
+            background: #FFFFFF; 
+            border: 1px solid #E2E8F0; 
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1); 
+        }
+        .glass { 
+            background: rgba(255,255,255,0.95); 
+            backdrop-filter: blur(12px); 
+        }
+    </style>
+</head>
+<body class="min-h-screen p-5 pb-20">
+    <div class="max-w-md mx-auto">
+        
+        <!-- PROFESSIONAL GRAPHICS LOGO HEADER (updated for white/navy/light-blue) -->
+        <div class="flex items-center justify-center gap-4 mb-8 logo-container">
+            <!-- Updated SVG Logo – clean navy + light blue palette -->
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-xl">
+                <!-- White card with navy border -->
+                <rect x="8" y="8" width="56" height="56" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="5"/>
+                <!-- Light blue color swatches -->
+                <circle cx="22" cy="23" r="9" fill="#38BDF8"/>
+                <circle cx="50" cy="23" r="9" fill="#60A5FA"/>
+                <circle cx="36" cy="47" r="9" fill="#BAE6FD"/>
+                <!-- Navy divider -->
+                <path d="M18 35 L54 35" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Subtle shine -->
+                <circle cx="55" cy="18" r="3" fill="#BAE6FD" opacity="0.4"/>
+            </svg>
+            
+            <div>
+                <h1 class="text-4xl font-bold navy tracking-[-3px] leading-none">DesignVibe</h1>
+                <p class="text-xs accent tracking-widest -mt-1">COLOR • GRADIENT • FONT ANALYZER</p>
+            </div>
+        </div>
+
+        <!-- Inspiration Gallery -->
+        <div class="mb-8">
+            <p class="text-xs uppercase tracking-widest accent mb-3">Inspiration Gallery • Tap to analyze</p>
+            <div class="flex gap-4 overflow-x-auto pb-4 snap-x">
+                <img onclick="loadSample(this.src)" src="https://picsum.photos/id/1015/800/600" class="gallery-img w-32 h-32 object-cover rounded-2xl shadow-xl cursor-pointer snap-center" alt="Logo">
+                <img onclick="loadSample(this.src)" src="https://picsum.photos/id/160/800/600" class="gallery-img w-32 h-32 object-cover rounded-2xl shadow-xl cursor-pointer snap-center" alt="Poster">
+                <img onclick="loadSample(this.src)" src="https://picsum.photos/id/201/800/600" class="gallery-img w-32 h-32 object-cover rounded-2xl shadow-xl cursor-pointer snap-center" alt="UI Mockup">
+                <img onclick="loadSample(this.src)" src="https://picsum.photos/id/251/800/600" class="gallery-img w-32 h-32 object-cover rounded-2xl shadow-xl cursor-pointer snap-center" alt="Social">
+                <img onclick="loadSample(this.src)" src="https://picsum.photos/id/29/800/600" class="gallery-img w-32 h-32 object-cover rounded-2xl shadow-xl cursor-pointer snap-center" alt="Brochure">
+            </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div id="uploadArea" class="card border-2 border-dashed border-[#38BDF8] rounded-3xl p-10 text-center cursor-pointer hover:border-[#60A5FA]">
+            <p class="accent text-lg">Tap or drag your design</p>
+            <input type="file" id="fileInput" accept="image/*" class="hidden">
+        </div>
+
+        <!-- Preview -->
+        <div id="previewContainer" class="hidden mt-6 relative">
+            <img id="preview" class="w-full rounded-3xl shadow-2xl">
+            <button onclick="resetUpload()" class="absolute top-4 right-4 bg-white/90 text-navy px-5 py-1 rounded-full text-xs shadow">Change</button>
+        </div>
+
+        <!-- API Key -->
+        <div class="mt-6">
+            <label class="block text-xs accent mb-1">Gemini API Key (free from Google)</label>
+            <input id="apiKey" type="text" placeholder="Paste key here" 
+                   class="w-full glass border border-[#38BDF8] rounded-2xl px-5 py-4 text-sm focus:outline-none focus:border-[#60A5FA]">
+        </div>
+
+        <!-- Analyze Button -->
+        <button onclick="analyzeImage()" 
+                class="btn-modern w-full mt-8 text-white py-6 rounded-3xl font-bold text-xl shadow-xl">
+            ANALYZE NOW
+        </button>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden text-center py-12">
+            <div class="spinner w-10 h-10 border-4 border-[#38BDF8] border-t-transparent rounded-full mx-auto"></div>
+            <p class="mt-4 text-sm accent">Analyzing with AI...</p>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="hidden mt-12 space-y-10 animate-fade">
+
+            <!-- Colors -->
+            <div class="card p-6 rounded-3xl">
+                <h2 class="text-2xl font-semibold mb-4 accent">🎨 Colors + Percentages</h2>
+                <div id="swatches" class="flex flex-wrap gap-6"></div>
+                <canvas id="pieChart" class="mt-8"></canvas>
+            </div>
+
+            <!-- Gradient -->
+            <div id="gradientSection" class="hidden card p-6 rounded-3xl">
+                <h2 class="text-xl font-semibold mb-3 accent">🌈 Gradient Preview</h2>
+                <div id="gradientPreview" class="h-28 rounded-3xl shadow-inner"></div>
+            </div>
+
+            <!-- AI Results -->
+            <div class="card p-6 rounded-3xl">
+                <h2 class="text-xl font-semibold mb-4 accent">✍️ Font & Design Type (AI)</h2>
+                <div id="aiResults" class="text-sm leading-relaxed"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="copyPalette()" 
+                        class="btn-modern text-white py-5 rounded-3xl font-semibold">📋 Copy CSS</button>
+                <button onclick="exportFigma()" 
+                        class="btn-modern text-white py-5 rounded-3xl font-semibold">📤 Figma Export</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-16 text-xs navy/70">
+            Made with ❤️ by <span class="font-bold">Jimoh Tech</span><br>
+            <span class="text-[10px]">Lagos • Professional Design Tools 2026</span>
+        </footer>
+    </div>
+
+<script>
+// Tailwind ready
+document.documentElement.style.setProperty('--tw-ring-color', '#38BDF8');
+
+// Globals
+let currentImageBase64 = '';
+let currentColors = [];
+let chartInstance = null;
+
+// Upload handlers
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+uploadArea.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => processFile(e.target.files[0]));
+
+// Drag support
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor = '#60A5FA'; });
+uploadArea.addEventListener('dragleave', () => uploadArea.style.borderColor = '#38BDF8');
+uploadArea.addEventListener('drop', e => { e.preventDefault(); processFile(e.dataTransfer.files[0]); });
+
+function processFile(file) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+        currentImageBase64 = ev.target.result.split(',')[1];
+        document.getElementById('preview').src = ev.target.result;
+        document.getElementById('previewContainer').classList.remove('hidden');
+        uploadArea.classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+// Load sample
+async function loadSample(src) {
+    document.getElementById('preview').src = src;
+    document.getElementById('previewContainer').classList.remove('hidden');
+    uploadArea.classList.add('hidden');
+
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = src;
+    img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        currentImageBase64 = canvas.toDataURL('image/jpeg').split(',')[1];
+        analyzeImage();
+    };
+}
+
+function resetUpload() {
+    location.reload();
+}
+
+// Main analyze
+async function analyzeImage() {
+    const key = document.getElementById('apiKey').value.trim();
+    if (!key) return alert("Paste your free Gemini API key first!");
+    if (!currentImageBase64) return alert("Upload or tap an inspiration image");
+
+    document.getElementById('loading').classList.remove('hidden');
+    document.getElementById('results').classList.add('hidden');
+
+    currentColors = await extractColors();
+    const aiData = await callGemini(key);
+
+    document.getElementById('loading').classList.add('hidden');
+    renderResults(aiData);
+}
+
+// Color extraction
+async function extractColors() {
+    const img = new Image();
+    img.src = document.getElementById('preview').src;
+    await new Promise(r => img.onload = r);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width; canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+    const colorMap = {};
+    for (let i = 0; i < data.length; i += 4) {
+        const r = Math.floor(data[i]/15)*15;
+        const g = Math.floor(data[i+1]/15)*15;
+        const b = Math.floor(data[i+2]/15)*15;
+        const key = `\( {r}, \){g},${b}`;
+        colorMap[key] = (colorMap[key]||0) + 1;
+    }
+
+    const total = canvas.width * canvas.height;
+    const sorted = Object.entries(colorMap).sort((a,b)=>b[1]-a[1]).slice(0,7);
+    return sorted.map(([rgb, count]) => {
+        const [r,g,b] = rgb.split(',').map(Number);
+        const hex = '#' + [r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+        return { hex, percent: Math.round((count/total)*100) };
+    });
+}
+
+// Gemini call
+async function callGemini(key) {
+    const prompt = `Analyze this design image professionally:
+1. List main font style(s) and closest popular name.
+2. Choose ONE design type: logo, poster, UI mockup, social media graphic, brochure, packaging, flyer, illustration.
+
+Return ONLY JSON: {"fonts": ["list"], "designType": "type"}`;
+
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: currentImageBase64 } }] }] })
+    });
+
+    const json = await res.json();
+    try {
+        const text = json.candidates[0].content.parts[0].text;
+        const clean = text.replace(/```json|```/g, '').trim();
+        return JSON.parse(clean);
+    } catch(e) {
+        return { fonts: ["Detected via AI"], designType: "Modern Design" };
+    }
+}
+
+function renderResults(aiData) {
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.classList.remove('hidden');
+    resultsDiv.classList.add('animate-fade');
+
+    // Swatches
+    let swHTML = '';
+    currentColors.forEach(c => {
+        swHTML += `<div class="flex flex-col items-center"><div onclick="navigator.clipboard.writeText('\( {c.hex}')" class="w-14 h-14 rounded-2xl shadow-xl" style="background: \){c.hex}"></div><p class="text-xs mt-2">\( {c.hex}<br><span class="accent"> \){c.percent}%</span></p></div>`;
+    });
+    document.getElementById('swatches').innerHTML = swHTML;
+
+    // Chart
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: { labels: currentColors.map(c=>c.hex), datasets: [{ data: currentColors.map(c=>c.percent), backgroundColor: currentColors.map(c=>c.hex) }] },
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#0F172A' } } } }
+    });
+
+    // Gradient
+    if (currentColors.length >= 2) {
+        document.getElementById('gradientSection').classList.remove('hidden');
+        document.getElementById('gradientPreview').style.background = `linear-gradient(90deg, ${currentColors[0].hex}, ${currentColors[1].hex})`;
+    }
+
+    // AI
+    let aiHTML = `<strong>Design Type:</strong> ${aiData.designType}<br><br><strong>Fonts:</strong><br>`;
+    (aiData.fonts || []).forEach(f => aiHTML += `• ${f}<br>`);
+    document.getElementById('aiResults').innerHTML = aiHTML;
+}
+
+function copyPalette() {
+    if (!currentColors.length) return alert("Analyze first!");
+    let css = ':root {\n';
+    currentColors.forEach((c,i) => css += `  --color-${i+1}: ${c.hex};\n`);
+    css += '}';
+    navigator.clipboard.writeText(css);
+    alert('✅ CSS palette copied!');
+}
+
+function exportFigma() {
+    if (!currentColors.length) return alert("Analyze first!");
+    const txt = currentColors.map(c => `${c.hex} • ${c.percent}%`).join('\n');
+    navigator.clipboard.writeText(txt);
+    alert('✅ Ready for Figma!');
+}
+</script>
+</body>
+</html>
